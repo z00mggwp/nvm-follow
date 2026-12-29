@@ -1,0 +1,21 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Get zsh and nvm
+        run: |
+          command -v zsh || sudo apt-get install -y zsh
+          git clone --depth 1 https://github.com/nvm-sh/nvm "$RUNNER_TEMP/nvm-src"
+      - run: NVM_SRC="$RUNNER_TEMP/nvm-src" node --test test/*.test.js
